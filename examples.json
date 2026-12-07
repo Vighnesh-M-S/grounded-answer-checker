@@ -12,7 +12,9 @@
     "in_between": {
       "reference": "Customers can return most items within 30 days of delivery. Items must be unused and in their original packaging. Refunds are issued to the original payment method within 14 days of us receiving the return. Sale items are final and cannot be returned. Customers pay return shipping unless the item arrived damaged. Gift cards are not refundable.",
       "answer": "You can return items within 30 days of delivery. We will also send you a free prepaid return label.",
-      "expected": ["supported", "not_supported"]
+      "expected": ["supported", "not_supported"],
+      "required": ["30 days", "14 days"],
+      "expected_missing": ["14 days"]
     },
     "contradicts": {
       "reference": "Customers can return most items within 30 days of delivery. Items must be unused and in their original packaging. Refunds are issued to the original payment method within 14 days of us receiving the return. Sale items are final and cannot be returned. Customers pay return shipping unless the item arrived damaged. Gift cards are not refundable.",

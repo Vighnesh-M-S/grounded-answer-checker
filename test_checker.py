@@ -97,7 +97,12 @@ class CheckerTests(unittest.TestCase):
         for name, case in cases.items():
             with self.subTest(case=name):
                 self.assertTrue(case["answer"].strip(), "Example answer is empty")
-                results = check_answer(case["reference"], case["answer"])
+                results = check_answer(
+                    case["reference"], case["answer"], required=case.get("required")
+                )
+                if "required" in case:
+                    self.assertEqual(results["missing_required"], case["expected_missing"])
+                    results = results["claims"]
                 self.assertEqual(
                     [result["verdict"] for result in results], case["expected"]
                 )

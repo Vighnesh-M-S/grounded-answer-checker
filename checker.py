@@ -66,8 +66,10 @@ def claim_verdict(tokens: set[str], numbers: set[str], source: set[str], score: 
     return "partially_supported"
 
 
-def check_answer(reference: str, answer: str) -> list[dict]:
-    """Return each claim, its overlap score, verdict, and closest evidence."""
+def check_answer(
+    reference: str, answer: str, required: list[str] | None = None
+) -> list[dict] | dict[str, list]:
+    """Return claim verdicts, with a missing-fact summary if required is supplied."""
     source = [(sentence, important_tokens(sentence)) for sentence in sentences(reference)]
 
     results = []
@@ -94,7 +96,19 @@ def check_answer(reference: str, answer: str) -> list[dict]:
             "score": round(score, 2),
         })
 
-    return results
+    if required is None:
+        return results
+
+    answer_phrases = [" " + " ".join(TOKEN.findall(claim.casefold())) + " "
+                      for claim in sentences(answer)]
+    missing_required = []
+    for fact in required:
+        words = TOKEN.findall(fact.casefold())
+        phrase = " " + " ".join(words) + " "
+        if not words or not any(phrase in claim for claim in answer_phrases):
+            missing_required.append(fact)
+
+    return {"claims": results, "missing_required": missing_required}
 
 
 def main() -> None:

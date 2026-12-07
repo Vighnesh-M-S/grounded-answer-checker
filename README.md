@@ -39,6 +39,19 @@ condition or what a negation applies to.
 Each case in `examples.json` contains `reference` and `answer` strings and
 lists the expected verdicts in answer order.
 
+Pass a list of key phrases to check for omissions in Python:
+
+```python
+result = check_answer(reference, answer, required=["30 days", "14 days"])
+print(result["missing_required"])
+```
+
+With `required`, the result contains `claims` and `missing_required`.
+Each phrase is matched as consecutive tokens within an answer sentence,
+ignoring case and punctuation between words. Leave out `required` to get
+the claim list directly. Example cases can add `required` and
+`expected_missing` to test omissions.
+
 ```sh
 python3 -m unittest -v
 ```
