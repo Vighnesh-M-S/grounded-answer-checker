@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 import unittest
 
-from checker import check_answer
+from checker import check_answer, missing_facts
 
 
 class CheckerTests(unittest.TestCase):
@@ -15,7 +15,8 @@ class CheckerTests(unittest.TestCase):
             reference,
             "You'll get your refund within 14 days. You'll get your refund within 30 days. "
             "Returns and exchanges are free. The studio has parking. "
-            "Returns and exchanges are free; delivery costs extra. Pets are welcome.",
+            "Returns and exchanges are free; delivery costs extra. Pets are welcome. "
+            "Free parking includes overnight access.",
         )
         self.assertEqual(
             results,
@@ -55,6 +56,12 @@ class CheckerTests(unittest.TestCase):
                     "verdict": "not_supported",
                     "evidence": [],
                     "score": 0.0,
+                },
+                {
+                    "claim": "Free parking includes overnight access.",
+                    "verdict": "not_supported",
+                    "evidence": [],
+                    "score": 0.2,
                 },
             ],
         )
@@ -97,12 +104,12 @@ class CheckerTests(unittest.TestCase):
         for name, case in cases.items():
             with self.subTest(case=name):
                 self.assertTrue(case["answer"].strip(), "Example answer is empty")
-                results = check_answer(
-                    case["reference"], case["answer"], required=case.get("required")
-                )
+                results = check_answer(case["reference"], case["answer"])
                 if "required" in case:
-                    self.assertEqual(results["missing_required"], case["expected_missing"])
-                    results = results["claims"]
+                    self.assertEqual(
+                        missing_facts(case["answer"], case["required"]),
+                        case["expected_missing"],
+                    )
                 self.assertEqual(
                     [result["verdict"] for result in results], case["expected"]
                 )
