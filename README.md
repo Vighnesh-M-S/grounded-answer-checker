@@ -4,34 +4,44 @@ Deterministic checker that tells which claims in an AI answer a reference docume
 ## Run the checker
 
 ```sh
-python3 checker.py reference.txt answer.txt
+python3 checker.py examples/policy.txt examples/answer.txt
 ```
 
+Pass any two UTF-8 text files to check a different policy and answer.
 From Python, call `check_answer(reference, answer)` from `checker`. It returns
 one result per sentence or line in the answer, in order, with the original
-claim, its verdict, and the matching reference sentences.
+claim, verdict, overlap score, and closest reference sentence as a
+single-item evidence list. With zero overlap, the evidence list is empty.
+Ties use the first reference sentence.
+
+The score is the fraction of distinct important claim words found in that
+sentence, rounded to two decimal places after the verdict is calculated.
+Matching ignores common words and case. It normalizes common negations and
+strips simple plural endings and regular `-ed` and `-ing` endings.
+Numeric tokens carry three times the weight of a word. Each sentence or line
+stays intact, including text joined by “and” or a semicolon.
 
 | Verdict | Rule |
 | --- | --- |
-| `supported` | A reference sentence matches the claim, or reference sentences match all components joined by “and” or a semicolon. |
-| `partially_supported` | Reference sentences match some components of a compound claim. |
-| `not_supported` | No reference sentence matches the claim or any component. |
+| `contradicted` | The closest sentence covers at least 75% of the claim's important words, excluding numbers and negation, and the two differ in negation or each gives a number absent from the other. |
+| `supported` | Score of 0.75 or higher, with all claim numbers present and matching negation. |
+| `partially_supported` | Score of at least 0.40 with matching negation, when neither verdict above applies. |
+| `not_supported` | Score below 0.40 or a negation mismatch without enough overlap for a contradiction. |
 
-Matching ignores case, extra whitespace, and terminal punctuation. Reworded
-claims and claims that require inference can be marked unsupported. Sentence
-splitting is punctuation-based and can split text at abbreviations.
+Change `SUPPORTED_THRESHOLD`, `PARTIAL_THRESHOLD`,
+`CONTRADICTION_THRESHOLD`, and `NUMBER_WEIGHT` near
+the top of `checker.py`. The score measures word overlap. It can miss
+synonyms, and it does not determine which number goes with which unit or
+condition or what a negation applies to.
 
 ## Write and run your examples
 
-Fill in the `reference` and `answer` strings in `examples.json`. Each case
-starts with one expected verdict. If your answer has several claims, list the
-expected verdicts in answer order. For a single partially supported claim, use
-two clauses joined by a semicolon and include exactly one clause verbatim as a
-sentence in the reference.
+Each case in `examples.json` contains `reference` and `answer` strings and
+lists the expected verdicts in answer order.
 
 ```sh
 python3 -m unittest -v
 ```
 
-The suite runs a built-in smoke test and checks each example once its answer
-is filled in.
+The suite runs regression tests and checks every example. An empty answer
+fails the example test.
