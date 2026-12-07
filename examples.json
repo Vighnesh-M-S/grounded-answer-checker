@@ -1,0 +1,17 @@
+{
+  "supported": {
+    "reference": "",
+    "answer": "",
+    "expected": ["supported"]
+  },
+  "not_supported": {
+    "reference": "",
+    "answer": "",
+    "expected": ["not_supported"]
+  },
+  "in_between": {
+    "reference": "",
+    "answer": "",
+    "expected": ["partially_supported"]
+  }
+}
